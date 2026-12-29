@@ -1,0 +1,8 @@
+Earth Day Map, Earth Night Map, Earth Clouds and Earth Specular Map
+by Solar System Scope (INOVE), based on NASA imagery.
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+The 8K color and cloud maps were resized to 4096 x 2048. The 2K
+specular map was converted from TIFF to JPEG. OrbitLab combines and
+relights these maps at runtime.

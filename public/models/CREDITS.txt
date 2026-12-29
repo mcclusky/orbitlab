@@ -1,0 +1,7 @@
+International Space Station 3D Model
+NASA Visualization Technology Applications and Development (VTAD)
+https://science.nasa.gov/resource/international-space-station-3d-model/
+
+Adapted from ISS_stationary.glb. Geometry simplified and compressed with
+Meshopt. Textures resized to a maximum of 1024 pixels and encoded as WebP.
+This educational simulation depicts the station configuration in that model.
