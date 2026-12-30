@@ -17,7 +17,7 @@ const vertexShader = `
 export function createEarth(footprint: THREE.Vector4) {
   const loader = new THREE.TextureLoader();
   function load(name: string) {
-    const map = loader.load('/earth/' + name + '.jpg');
+    const map = loader.load('./earth/' + name + '.jpg');
     map.wrapS = THREE.RepeatWrapping;
     map.anisotropy = 4;
     return { value: map };

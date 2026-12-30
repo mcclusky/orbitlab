@@ -304,7 +304,7 @@ export class Spacecraft extends THREE.Group {
   private async loadStation() {
     try {
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-      const { scene } = await loader.loadAsync('/models/iss.glb');
+      const { scene } = await loader.loadAsync('./models/iss.glb');
       // NASA's +Z docking axis points forward. Keep the main truss cross-track.
       scene.rotation.y = Math.PI / 2;
       scene.traverse(child => {

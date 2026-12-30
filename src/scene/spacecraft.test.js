@@ -25,7 +25,7 @@ it('keeps every preset clear of Earth, including the detailed ISS after loading'
     }
   });
   vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(function (url) {
-    const bytes = readFileSync('public' + url);
+    const bytes = readFileSync('public/' + url);
     return this.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '');
   });
 
