@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OrbitLab — Orbital mechanics simulator</title>
+    <link rel="preload" as="image" href="./earth/daymap.jpg" />
+    <link rel="icon" type="image/svg+xml" href="./orbit.svg" />
+    <script type="module" crossorigin src="./assets/index-BExub1pg.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-core-CVEYGDcj.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-renderer-CFFKlVYR.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DyFSnPmU.css">
+  </head>
+  <body>
+    <svg aria-hidden="true" style="display:none">
+      <symbol id="orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><ellipse cx="12" cy="12" rx="12" ry="3.8" transform="rotate(-35 12 12)"/></symbol>
+      <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+      <symbol id="pin" viewBox="0 0 24 24"><path d="m14 3 7 7-2 1-2 0-4 5 .3 3-8.5-8.5 3 .2 5-4 0-2Z M9 15l-6 6"/></symbol>
+      <symbol id="hide" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></symbol>
+      <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.4 9a2.7 2.7 0 1 1 4.1 2.4c-1.2.7-1.5 1-1.5 2.2M12 17v-.2"/></symbol>
+      <symbol id="settings" viewBox="0 0 24 24"><path d="M3 5h3m4 0h11M3 12h11m4 0h3M3 19h5m4 0h9M10 5a2 2 0 1 0-4 0 2 2 0 1 0 4 0M18 12a2 2 0 1 0-4 0 2 2 0 1 0 4 0M12 19a2 2 0 1 0-4 0 2 2 0 1 0 4 0"/></symbol>
+      <symbol id="reset" viewBox="0 0 24 24"><path d="M3 5v5h5 M3.4 10A8.7 8.7 0 1 1 4.8 17"/></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="layers" viewBox="0 0 24 24"><path d="M2 8 12 3l10 5-10 5Z M2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+      <symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z M16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0"/></symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="speed" viewBox="0 0 24 24"><path d="M3 18A10 10 0 1 1 21 18H3Z M12 14l5-6M12 14v.1"/></symbol>
+      <symbol id="alt" viewBox="0 0 24 24"><path d="M3 20h18M12 16V3M7 8l5-5 5 5"/></symbol>
+      <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.5v15c0 .85.85 1.3 1.6.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5C6.85 3.2 6 3.65 6 4.5" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor" stroke="none"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor" stroke="none"/></symbol>
+    </svg>
+    <div id="app">
+      <div id="viewport" aria-label="Interactive 3D Earth and satellite orbit simulation"></div>
+      <div id="frame" aria-hidden="true"></div>
+      <header>
+        <h1><img src="./orbit.svg" alt="" width="40" height="40"/>OrbitLab</h1>
+        <nav aria-label="Workspace">
+          <button id="tab-elements" title="Simulator" aria-pressed="true"><svg aria-hidden="true"><use href="#orbit"/></svg>Simulator</button>
+          <button id="tab-lessons" title="Guided lessons" aria-pressed="false"><svg aria-hidden="true"><use href="#book"/></svg><span><span class="wide">Guided </span>lessons</span></button>
+        </nav>
+        <div class="actions">
+          <button id="btn-toggle-ghost" title="Pin a dashed reference orbit" aria-pressed="false"><svg aria-hidden="true"><use href="#pin"/></svg><span id="ghost-btn-label">Pin reference</span></button>
+          <button class="icon-btn" id="btn-toggle-panels" aria-label="Toggle distraction-free view" title="Toggle distraction-free view"><svg aria-hidden="true"><use href="#hide"/></svg></button>
+          <button class="icon-btn" id="btn-help" aria-label="Simulator help" title="Simulator help"><svg aria-hidden="true"><use href="#help"/></svg></button>
+        </div>
+      </header>
+      <div id="orbit-alert" role="status" hidden><span id="orbit-alert-text"></span></div>
+      <button id="open-controls" class="glass"><svg aria-hidden="true"><use href="#settings"/></svg>Controls</button>
+      <aside id="left-panel" class="glass" aria-label="Orbital controls">
+        <section id="panel-elements">
+          <div class="panel-heading">
+            <h2><svg aria-hidden="true"><use href="#settings"/></svg>Orbit controls</h2>
+            <button class="icon-btn" id="btn-reset-elements" aria-label="Reset orbit" title="Reset orbit"><svg aria-hidden="true"><use href="#reset"/></svg></button>
+            <button class="icon-btn" id="close-controls" aria-label="Close controls" title="Close controls"><svg aria-hidden="true"><use href="#close"/></svg></button>
+          </div>
+          <div id="presets">
+            <button id="preset-toggle" aria-label="Orbit preset" aria-expanded="false" aria-controls="preset-list">
+              <svg aria-hidden="true"><use href="#orbit"/></svg><span id="preset-name"></span><span id="orbit-regime-badge"></span><svg aria-hidden="true"><use href="#down"/></svg>
+            </button>
+            <div id="preset-list" class="menu" hidden></div>
+          </div>
+          <button id="lesson-guide" hidden><svg aria-hidden="true"><use href="#book"/></svg>Lesson guide<svg aria-hidden="true"><use href="#right"/></svg></button>
+          <div id="elements">
+              <div class="param-card" data-param="a">
+                <div class="row">
+                  <label for="slider-a">Semi-major axis</label>
+                  <button class="symbol" title="Learn about Semi-major axis" aria-label="Learn about Semi-major axis">a</button>
+                  <output for="slider-a" id="val-a" aria-live="off"></output>
+                </div>
+                <input type="range" id="slider-a" min="6550" max="46000" step="1" />
+              </div>
+              <div class="param-card" data-param="e">
+                <div class="row">
+                  <label for="slider-e">Eccentricity</label>
+                  <button class="symbol" title="Learn about Eccentricity" aria-label="Learn about Eccentricity">e</button>
+                  <output for="slider-e" id="val-e" aria-live="off"></output>
+                </div>
+                <input type="range" id="slider-e" min="0" max="0.88" step="0.001" />
+              </div>
+              <div class="param-card" data-param="i">
+                <div class="row">
+                  <label for="slider-i">Inclination</label>
+                  <button class="symbol" title="Learn about Inclination" aria-label="Learn about Inclination">i</button>
+                  <output for="slider-i" id="val-i" aria-live="off"></output>
+                </div>
+                <input type="range" id="slider-i" min="0" max="180" step="0.1" />
+              </div>
+              <div class="param-card" data-param="raan">
+                <div class="row">
+                  <label for="slider-raan">RAAN</label>
+                  <button class="symbol" title="Learn about RAAN" aria-label="Learn about RAAN">Ω</button>
+                  <output for="slider-raan" id="val-raan" aria-live="off"></output>
+                </div>
+                <input type="range" id="slider-raan" min="0" max="360" step="0.5" />
+              </div>
+              <div class="param-card" data-param="argp">
+                <div class="row">
+                  <label for="slider-argp">Arg. of periapsis</label>
+                  <button class="symbol" title="Learn about Arg. of periapsis" aria-label="Learn about Arg. of periapsis">ω</button>
+                  <output for="slider-argp" id="val-argp" aria-live="off"></output>
+                </div>
+                <input type="range" id="slider-argp" min="0" max="360" step="0.5" />
+              </div>
+              <div class="param-card" data-param="nu">
+                <div class="row">
+                  <label for="slider-nu">True anomaly</label>
+                  <button class="symbol" title="Learn about True anomaly" aria-label="Learn about True anomaly">ν</button>
+                  <output for="slider-nu" id="val-nu" aria-live="off"></output>
+                </div>
+                <input type="range" id="slider-nu" min="0" max="360" step="0.1" />
+              </div>
+          </div>
+          <button id="layers-toggle" aria-expanded="false" aria-controls="guides"><svg aria-hidden="true"><use href="#layers"/></svg>Visual guides<svg aria-hidden="true"><use href="#down"/></svg></button>
+          <section id="guides" hidden>
+            <div id="sensor-controls">
+              <label class="switch-row">Sensor cone<input id="opt-sensor" type="checkbox" role="switch" aria-controls="sensor-settings" /></label>
+              <div id="sensor-settings" hidden>
+                <div class="row">
+                  <label for="slider-fov">Field of view (FOV)</label>
+                  <output for="slider-fov" id="val-fov"></output>
+                </div>
+                <input type="range" id="slider-fov" min="1" max="170" step="1" value="36" />
+                <div id="sensor-width"></div>
+              </div>
+            </div>
+              <label class="switch-row">Angles and nodes<input id="opt-angles" type="checkbox" role="switch" /></label>
+              <label class="switch-row">Reference planes<input id="opt-planes" type="checkbox" role="switch" /></label>
+              <label class="switch-row">Velocity and gravity<input id="opt-vectors" type="checkbox" role="switch" /></label>
+              <label class="switch-row">Ground track<input id="opt-groundtrack" type="checkbox" role="switch" /></label>
+              <label class="switch-row">Equal-area sweeps<input id="opt-kepler" type="checkbox" role="switch" /></label>
+              <label class="switch-row">Color by speed<input id="opt-speedcolor" type="checkbox" role="switch" /></label>
+            <div class="legend">
+              <span>Perigee</span><span>Apogee</span><span>Velocity</span><span>Gravity</span><span>Ascending node</span><span>Ground track</span>
+            </div>
+          </section>
+        </section>
+        <section id="panel-lessons" hidden>
+          <div class="panel-heading"><h2><svg aria-hidden="true"><use href="#book"/></svg>Guided lessons</h2><button class="icon-btn" id="close-lessons" aria-label="Return to simulator" title="Return to simulator"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+          <div id="lessons-list"></div>
+        </section>
+      </aside>
+      <aside id="right-panel" class="glass" aria-label="Orbital telemetry">
+        <button id="telemetry" aria-expanded="false" aria-controls="extra-metrics"><i></i>Live telemetry<svg aria-hidden="true"><use href="#down"/></svg></button>
+        <section class="metrics">
+            <div class="metric"><svg aria-hidden="true"><use href="#alt"/></svg>Altitude<span id="tel-alt"></span></div>
+            <div class="metric"><svg aria-hidden="true"><use href="#speed"/></svg>Speed<span id="tel-speed"></span></div>
+            <div class="metric"><svg aria-hidden="true"><use href="#clock"/></svg>Period<span id="tel-period"></span></div>
+          <div id="extra-metrics" hidden>
+            <div class="metric">Perigee<span id="tel-perigee"></span></div>
+            <div class="metric">Apogee<span id="tel-apogee"></span></div>
+            <div class="metric">Specific energy<span id="tel-energy"></span></div>
+            <div class="speed-track"><i id="speed-bar-marker"></i></div>
+            <div class="speed-range"><span id="tel-vapogee"></span>km/s<span id="tel-vperigee"></span></div>
+          </div>
+        </section>
+      </aside>
+      <div class="tools glass" role="group" aria-label="Zoom and framing">
+        <button class="icon-btn" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+        <button class="icon-btn" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg aria-hidden="true"><use href="#minus"/></svg></button>
+        <button class="icon-btn" id="recenter" aria-label="Fit orbit" title="Fit orbit"><svg aria-hidden="true"><use href="#focus"/></svg></button>
+      </div>
+      <footer class="glass">
+        <button id="btn-play-pause" aria-label="Pause simulation" title="Pause simulation">
+          <svg aria-hidden="true"><use href="#pause"/></svg><svg aria-hidden="true"><use href="#play"/></svg>
+        </button>
+        <div class="warp">
+          <label for="slider-warp">Time warp</label>
+          <input type="range" id="slider-warp" min="0" max="100" step="1" />
+          <output id="val-warp" for="slider-warp"></output>
+        </div>
+        <div class="camera">
+          <button id="camera-toggle" aria-label="Camera view" aria-expanded="false" aria-controls="camera-list">
+            <svg aria-hidden="true"><use href="#camera"/></svg><span id="view-name">Free orbit</span><svg aria-hidden="true"><use href="#down"/></svg>
+          </button>
+          <div class="menu" id="camera-list" hidden>
+            <button class="cam-btn" data-cam="free">Free orbit</button>
+            <button class="cam-btn" data-cam="polar">North pole</button>
+            <button class="cam-btn" data-cam="equator">Equatorial</button>
+            <button class="cam-btn" data-cam="follow">Follow satellite</button>
+          </div>
+        </div>
+      </footer>
+      <dialog id="guide" aria-labelledby="explainer-title">
+        <form method="dialog"><button class="icon-btn" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+        <div id="explainer-tag"></div>
+        <h2 id="explainer-title"></h2>
+        <p id="explainer-body"></p>
+        <p id="explainer-formula"></p>
+        <p id="explainer-insight"></p>
+        <section id="instructions">
+          <h2>Using OrbitLab</h2>
+          <p>Drag the globe to rotate the view. Scroll or pinch to zoom. Use the camera menu to follow the satellite or change your vantage point.</p>
+          <p>Choose a preset, then adjust the six orbital elements. Select a symbol next to a slider to learn about it. Pin a reference to compare paths.</p>
+          <p>Press Space to pause or resume when the scene has focus. The satellite is enlarged for visibility.</p>
+          <p>Turn on Sensor cone in Visual guides to see the area directly below the spacecraft. The slider sets the full opening angle. The footprint stops expanding at Earth’s horizon.</p>
+          <small>ISS model adapted from <a href="https://science.nasa.gov/resource/international-space-station-3d-model/" target="_blank" rel="noopener">NASA VTAD</a>. Other spacecraft are illustrative.</small>
+          <small>Earth maps adapted from <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</small>
+        </section>
+      </dialog>
+    </div>
+  </body>
+</html>
